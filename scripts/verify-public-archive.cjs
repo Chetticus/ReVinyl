@@ -44,6 +44,29 @@ async function smoke(base) {
     const list = async params => read({ resource: 'list', locale, ...params });
     const page = await list({ perPage: 100 });
     assert.equal(page.total, 100);
+    const guide = await read({ resource: 'guide' });
+    assert.equal(
+      guide.filter(s => s.preview?.provider === 'Apple Music').length,
+      5
+    );
+    assert.equal(
+      guide.filter(s => s.preview?.provider === 'Deezer').length,
+      67
+    );
+    for (const item of page.data) {
+      assert.equal(Boolean(item.preview), !item.audio.length, item.slug);
+      assert.deepEqual(
+        item.preview,
+        guide.find(s => s.slug === item.slug).preview
+      );
+      if (item.preview)
+        assert(
+          [
+            'https://widget.deezer.com',
+            'https://embed.music.apple.com',
+          ].includes(new URL(item.preview.embed).origin)
+        );
+    }
     assert.equal((await list({ region: 'west' })).total, 60);
     assert.equal((await list({ playable: 1 })).total, 28);
     assert.equal((await list({ search: 'ao anh sut chi' })).total, 2);

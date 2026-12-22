@@ -281,8 +281,8 @@
       'Bắt đầu bằng một bản thu Việt Nam. Sau đó, thử nghe một ca khúc phương Tây và tìm lại cùng một chi tiết trong một không gian âm nhạc khác.'
     );
     $('foot').textContent = tr(
-      'Years refer to performances or catalog editions. Only complete Digital and Vinyl pairs are playable.',
-      'Năm theo bản diễn hoặc ấn bản trong danh mục. Chỉ có thể nghe khi đủ cả hai bản Digital và Vinyl.'
+      'Years refer to performances or catalog editions. Previews depend on provider, region and account.',
+      'Năm theo bản diễn hoặc ấn bản trong danh mục. Bản nghe thử tùy nhà cung cấp, khu vực và tài khoản.'
     );
     $('query').placeholder = tr(
       'Search titles and artists',
@@ -304,7 +304,7 @@
     options('mode', [
       ['', tr('All formats', 'Mọi định dạng')],
       ['local', 'Digital + Vinyl'],
-      ['host', tr('Catalog only', 'Chỉ tư liệu')],
+      ['host', tr('Previews', 'Nghe thử')],
     ]);
     const key = s => s.slug;
     let current =
@@ -382,7 +382,11 @@
           'small',
           s.a || tr('Artist unconfirmed', 'Chưa xác nhận nghệ sĩ')
         );
-        add(b, 'small', (s.y ? s.y + ' · ' : '') + (s.d ? 'D + V' : '—'));
+        add(
+          b,
+          'small',
+          (s.y ? s.y + ' · ' : '') + (s.d ? 'D + V' : tr('Preview', 'Nghe thử'))
+        );
         $('list').append(b);
       }
       for (const id of ['prev', 'next']) $(id).disabled = !visible.length;
@@ -403,10 +407,40 @@
       $('cue').textContent = vi ? s.vi : s.en;
       const media = $('media'),
         source = $('source');
+      media.querySelector('audio')?.pause();
       media.replaceChildren();
       source.replaceChildren();
       if (!s.d) {
-        source.textContent = tr('Catalog entry', 'Mục tư liệu');
+        if (s.preview) {
+          const { provider, embed, link } = s.preview;
+          const load = btn(
+            tr('Preview with ', 'Nghe thử qua ') + provider,
+            () => {
+              const frame = document.createElement('iframe');
+              frame.src = embed;
+              frame.title = s.t + ' · ' + provider;
+              frame.allow = 'encrypted-media';
+              frame.width = '100%';
+              frame.height = provider === 'Deezer' ? '230' : '180';
+              frame.style.border = '0';
+              media.replaceChildren(
+                frame,
+                btn(tr('Close player', 'Đóng trình phát'), () =>
+                  media.replaceChildren(load)
+                )
+              );
+            }
+          );
+          media.append(load);
+          const open = add(
+            source,
+            'a',
+            tr('Open on ', 'Mở trên ') + provider + ' ↗'
+          );
+          open.href = link;
+          open.target = '_blank';
+          open.rel = 'noreferrer';
+        }
       } else {
         const audio = document.createElement('audio');
         audio.preload = 'none';
