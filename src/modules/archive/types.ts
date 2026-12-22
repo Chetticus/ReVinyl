@@ -55,6 +55,7 @@ export interface ArchiveRecording {
   translation?: RecordingTranslation;
   requestedTranslationAvailable: boolean;
   translations: RecordingTranslation[];
+  preview?: import('./preview').Preview;
   audio: RecordingAudio[];
   instruments: Array<{
     instrument: ArchiveLookup;

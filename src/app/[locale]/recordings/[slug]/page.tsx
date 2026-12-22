@@ -20,6 +20,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { archiveApi } from '@/modules/archive/api';
 import { copy, isLocale } from '@/i18n/archive';
+import { PreviewPlayer } from '@/components/archive/PreviewPlayer';
 import { AudioPlayer } from '@/components/archive/AudioPlayer';
 import { RecordingCard } from '@/components/archive/RecordingCard';
 
@@ -241,35 +242,15 @@ export default function RecordingPage() {
 
               {r.audio.length ? (
                 <AudioPlayer assets={r.audio} locale={locale} />
+              ) : r.preview ? (
+                <PreviewPlayer
+                  key={r.slug}
+                  preview={r.preview}
+                  locale={locale}
+                  title={title}
+                />
               ) : (
-                <div className='text-sm leading-6'>
-                  {locale === 'vi'
-                    ? 'Mục tư liệu · Chưa có âm thanh tại đây.'
-                    : 'Catalog entry · Audio is not hosted here.'}
-                  {r.references
-                    .filter(
-                      item =>
-                        item.reference.url?.startsWith(
-                          'https://www.deezer.com/'
-                        ) ||
-                        item.reference.url?.startsWith(
-                          'https://music.apple.com/'
-                        )
-                    )
-                    .slice(-1)
-                    .map(({ reference }) => (
-                      <a
-                        key={reference.id}
-                        className='mt-2 block text-[#FFE1B4] underline'
-                        href={reference.url}
-                        target='_blank'
-                        rel='noreferrer'
-                      >
-                        {locale === 'vi' ? 'Mở trên' : 'Open on'}{' '}
-                        {reference.publisher} ↗
-                      </a>
-                    ))}
-                </div>
+                <p>{t.audioUnavailable}</p>
               )}
             </div>
           </div>

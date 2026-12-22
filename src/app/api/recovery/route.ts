@@ -1,3 +1,4 @@
+import { previewFor } from '@/modules/archive/preview';
 import catalog from '@/modules/archive/guide.json';
 import plan from '../../../../docs/admin-import-plan.json';
 
@@ -71,7 +72,12 @@ export function GET(request: Request) {
         b,
         en,
         vi,
-        link,
+        preview: d
+          ? undefined
+          : previewFor(
+              link ??
+                plan.records.find(r => r.slug === slug)?.references[0]?.url
+            ),
       }))
     );
   if (resource === 'lookups') return Response.json({ ...lookup, regions });
@@ -115,6 +121,9 @@ export function GET(request: Request) {
       };
     });
     const references = [
+      ...(s.essayUrl && s.essayTitle
+        ? [{ title: s.essayTitle, url: s.essayUrl }]
+        : []),
       ...(item?.references ?? [])
         .filter(r => !r.url.includes('1555738912'))
         .map(r => ({ title: r.title, url: r.url, publisher: r.publisher })),
@@ -130,6 +139,7 @@ export function GET(request: Request) {
         : []),
     ].map((r, i) => ({ reference: { ...r, id: s.slug + i } }));
     return {
+      preview: s.d ? undefined : previewFor(s.link ?? item?.references[0]?.url),
       id: s.slug,
       slug: s.slug,
       status: 'PUBLISHED',

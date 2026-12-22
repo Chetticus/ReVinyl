@@ -1,3 +1,5 @@
+import { PreviewPlayer } from '@/components/archive/PreviewPlayer';
+import { previewFor } from '@/modules/archive/preview';
 import Link from 'next/link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
@@ -56,6 +58,10 @@ export default async function Exhibitions({
           }
         >
           {tracks.map((song, i) => {
+            const preview = previewFor(
+              song.link ??
+                plan.records.find(r => r.slug === song.slug)?.references[0]?.url
+            );
             const art =
               song.art ||
               plan.records.find(r => r.slug === song.slug)?.coverImage;
@@ -100,6 +106,19 @@ export default async function Exhibitions({
                       ? song[locale]
                       : shows[i][locale].intro.split('. ')[0] + '.'}
                   </p>
+                  {current && song.historyEn && (
+                    <div className='mb-5 max-w-2xl leading-7'>
+                      <p>{vi ? song.historyVi : song.historyEn}</p>
+                      <a
+                        className='mt-2 inline-block text-sm text-[#efaa73] underline underline-offset-4'
+                        href={song.essayUrl ?? song.url}
+                        target='_blank'
+                        rel='noreferrer'
+                      >
+                        {song.essayTitle ?? song.source} ↗
+                      </a>
+                    </div>
+                  )}
                   {current &&
                     (song.d && song.b ? (
                       <AudioPlayer
@@ -110,6 +129,12 @@ export default async function Exhibitions({
                           url,
                           originalFilename: song.slug + '.mp3',
                         }))}
+                      />
+                    ) : preview ? (
+                      <PreviewPlayer
+                        preview={preview}
+                        title={song.t}
+                        locale={locale}
                       />
                     ) : (
                       <Link className='underline' href={href}>

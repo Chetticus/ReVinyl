@@ -164,8 +164,8 @@ export default function ArchivePage() {
               >
                 {params.playable === '1' ? '✓ ' : ''}
                 {locale === 'vi'
-                  ? 'Chỉ bản nghe tại đây'
-                  : 'Playable here only'}
+                  ? 'Chỉ bản đầy đủ Digital + Vinylized'
+                  : 'Full Digital + Vinylized only'}
               </button>
             </div>
             <div className='mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[#C4B298]'>

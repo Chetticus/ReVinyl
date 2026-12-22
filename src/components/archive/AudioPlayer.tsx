@@ -1,4 +1,5 @@
 'use client';
+import { claimPlayback, onPlaybackChange } from '@/modules/archive/playback';
 import { useEffect, useRef, useState } from 'react';
 import { Pause, Play, Volume2 } from 'lucide-react';
 import { copy } from '@/i18n/archive';
@@ -64,9 +65,22 @@ function AudioTransport({
     };
   }, []);
 
+  const owner = useRef(Symbol());
+  useEffect(
+    () =>
+      onPlaybackChange(owner.current, () => {
+        intendedPlayback.current = false;
+        playRequest.current++;
+        room.current?.setAudible(false);
+        Object.values(players.current).forEach(player => player.pause());
+        setPlaying(false);
+      }),
+    []
+  );
   const play = async (value: AudioType) => {
     const player = players.current[value];
     if (!player) return;
+    claimPlayback(owner.current);
     const request = ++playRequest.current;
     setFailed(false);
     try {
