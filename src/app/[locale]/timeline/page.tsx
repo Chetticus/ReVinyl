@@ -16,38 +16,7 @@ import { useQuery } from '@tanstack/react-query';
 import { archiveApi } from '@/modules/archive/api';
 import { copy, isLocale } from '@/i18n/archive';
 
-interface TimelineEra {
-  id: string;
-  slug: string;
-  name: string;
-  startYear?: number;
-  endYear?: number;
-
-  translation?: {
-    title: string;
-    summary?: string;
-    musicalContext?: string;
-  };
-
-  recordings: Array<{
-    id: string;
-    slug: string;
-    translations: Array<{
-      locale: string;
-      title: string;
-    }>;
-  }>;
-
-  artists: Array<{
-    id: string;
-    name: string;
-  }>;
-
-  albums: Array<{
-    id: string;
-    title: string;
-  }>;
-}
+import type { TimelineEra } from '@/modules/archive/types';
 
 export default function TimelinePage() {
   const rawLocale = String(useParams().locale);

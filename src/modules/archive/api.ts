@@ -1,3 +1,4 @@
+import axios from 'axios';
 import api from '@/lib/api/axios';
 import {
   ArchiveRecording,
@@ -11,22 +12,46 @@ import {
   Lookups,
 } from './types';
 
+async function readArchive<T>(
+  path: string,
+  resource: string,
+  params: object = {}
+) {
+  // The public edition is independent of the admin service during its outage.
+  if (process.env.NEXT_PUBLIC_ARCHIVE_SOURCE !== 'remote') {
+    return (
+      await axios.get<T>('/api/recovery', { params: { ...params, resource } })
+    ).data;
+  }
+  try {
+    return (await api.get<T>(path, { params, timeout: 4000 })).data;
+  } catch (error) {
+    if (
+      !axios.isAxiosError(error) ||
+      (error.response && error.response.status < 500)
+    )
+      throw error;
+    return (
+      await axios.get<T>('/api/recovery', { params: { ...params, resource } })
+    ).data;
+  }
+}
+
 export const archiveApi = {
   adminDashboard: () =>
     api
       .get<ArchiveAdminDashboard>('/admin/archive/dashboard')
       .then(r => r.data),
   list: (params: Record<string, string | number | undefined>) =>
-    api
-      .get<ArchiveResponse>('/archive/recordings', { params })
-      .then(r => r.data),
+    readArchive<ArchiveResponse>('/archive/recordings', 'list', params),
   detail: (slug: string, locale: Locale) =>
-    api
-      .get<ArchiveRecording>(`/archive/recordings/${slug}`, {
-        params: { locale },
-      })
-      .then(r => r.data),
+    readArchive<ArchiveRecording>(`/archive/recordings/${slug}`, 'detail', {
+      slug,
+      locale,
+    }),
   lookups: () => api.get<Lookups>('/archive/lookups').then(r => r.data),
+  publicLookups: (locale: Locale) =>
+    readArchive<Lookups>('/archive/lookups', 'lookups', { locale }),
   createLookup: (kind: string, data: object) =>
     api.post(`/admin/archive/lookups/${kind}`, data).then(r => r.data),
   updateLookup: (kind: string, id: string, data: object) =>
@@ -34,7 +59,11 @@ export const archiveApi = {
   deleteLookup: (kind: string, id: string) =>
     api.delete(`/admin/archive/lookups/${kind}/${id}`).then(r => r.data),
   timeline: (locale: Locale) =>
-    api.get('/archive/timeline', { params: { locale } }).then(r => r.data),
+    readArchive<import('./types').TimelineEra[]>(
+      '/archive/timeline',
+      'timeline',
+      { locale }
+    ),
   createContribution: (data: CreateContributionInput) =>
     api.post('/archive/contributions', data).then(r => r.data),
   adminList: (params: Record<string, string | number | undefined>) =>

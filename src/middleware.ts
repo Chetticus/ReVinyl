@@ -26,11 +26,14 @@ export async function middleware(req: NextRequest) {
   }
   const isApiAuthRoute = nextUrl.pathname.startsWith(apiAuthPrefix);
   const isArchivePublicRoute =
-    /^\/(vi|en)(?:\/(?:archive|recordings(?:\/[^/]+)?|timeline|about|contact|topics(?:\/.*)?|faq))?\/?$/.test(
+    /^\/(vi|en)(?:\/(?:archive|exhibitions|recordings(?:\/[^/]+)?|timeline|about|contact|topics(?:\/.*)?|faq))?\/?$/.test(
       nextUrl.pathname
     );
   const isPublicRoute =
-    publicRoutes.includes(nextUrl.pathname) || isArchivePublicRoute;
+    nextUrl.pathname === '/api/recovery' ||
+    nextUrl.pathname === '/listening-guide.html' ||
+    publicRoutes.includes(nextUrl.pathname) ||
+    isArchivePublicRoute;
   const isAuthRoute = authRoutes.includes(nextUrl.pathname);
 
   const token = req.cookies.get('accessToken')?.value;

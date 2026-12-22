@@ -239,7 +239,38 @@ export default function RecordingPage() {
                 {t.listeningExperience}
               </div>
 
-              <AudioPlayer assets={r.audio} locale={locale} />
+              {r.audio.length ? (
+                <AudioPlayer assets={r.audio} locale={locale} />
+              ) : (
+                <div className='text-sm leading-6'>
+                  {locale === 'vi'
+                    ? 'Mục tư liệu · Chưa có âm thanh tại đây.'
+                    : 'Catalog entry · Audio is not hosted here.'}
+                  {r.references
+                    .filter(
+                      item =>
+                        item.reference.url?.startsWith(
+                          'https://www.deezer.com/'
+                        ) ||
+                        item.reference.url?.startsWith(
+                          'https://music.apple.com/'
+                        )
+                    )
+                    .slice(-1)
+                    .map(({ reference }) => (
+                      <a
+                        key={reference.id}
+                        className='mt-2 block text-[#FFE1B4] underline'
+                        href={reference.url}
+                        target='_blank'
+                        rel='noreferrer'
+                      >
+                        {locale === 'vi' ? 'Mở trên' : 'Open on'}{' '}
+                        {reference.publisher} ↗
+                      </a>
+                    ))}
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -310,47 +341,49 @@ export default function RecordingPage() {
             )}
           </EditorialDetails>
 
-          <EditorialDetails title={t.lyrics}>
-            {tr?.lyricsMeaning && (
-              <div>
-                <h3 className='mb-3 text-sm font-semibold uppercase tracking-[0.12em] text-[#9A7863]'>
-                  {t.lyricsMeaning}
-                </h3>
+          {(tr?.lyricsMeaning || tr?.lyricsNotes || tr?.fullLyrics) && (
+            <EditorialDetails title={t.lyrics}>
+              {tr?.lyricsMeaning && (
+                <div>
+                  <h3 className='mb-3 text-sm font-semibold uppercase tracking-[0.12em] text-[#9A7863]'>
+                    {t.lyricsMeaning}
+                  </h3>
 
-                <Rich>{tr.lyricsMeaning}</Rich>
-              </div>
-            )}
-
-            {tr?.lyricsNotes && (
-              <div className='mt-8 rounded-2xl bg-[#F8F2ED] p-5 md:p-6'>
-                <div className='mb-3 flex items-center gap-2 text-[#C96730]'>
-                  <Quote size={17} />
-
-                  <span className='text-xs font-semibold uppercase tracking-[0.14em]'>
-                    {t.lyricsNotes}
-                  </span>
+                  <Rich>{tr.lyricsMeaning}</Rich>
                 </div>
+              )}
 
-                <Rich>{tr.lyricsNotes}</Rich>
-              </div>
-            )}
+              {tr?.lyricsNotes && (
+                <div className='mt-8 rounded-2xl bg-[#F8F2ED] p-5 md:p-6'>
+                  <div className='mb-3 flex items-center gap-2 text-[#C96730]'>
+                    <Quote size={17} />
 
-            {tr?.fullLyrics && (
-              <div className='mt-8 border-t border-[#E6DDD5] pt-8'>
-                <div className='mb-5 flex flex-wrap items-center justify-between gap-3'>
-                  <h3 className='text-lg font-semibold'>{t.fullLyrics}</h3>
-
-                  {tr.lyricsRightsStatus && (
-                    <span className='rounded-full bg-[#F1E9E2] px-3 py-1 text-[11px] font-medium text-[#7B6D64]'>
-                      {t.rightsStatus}: {tr.lyricsRightsStatus}
+                    <span className='text-xs font-semibold uppercase tracking-[0.14em]'>
+                      {t.lyricsNotes}
                     </span>
-                  )}
-                </div>
+                  </div>
 
-                <Rich className='italic'>{tr.fullLyrics}</Rich>
-              </div>
-            )}
-          </EditorialDetails>
+                  <Rich>{tr.lyricsNotes}</Rich>
+                </div>
+              )}
+
+              {tr?.fullLyrics && (
+                <div className='mt-8 border-t border-[#E6DDD5] pt-8'>
+                  <div className='mb-5 flex flex-wrap items-center justify-between gap-3'>
+                    <h3 className='text-lg font-semibold'>{t.fullLyrics}</h3>
+
+                    {tr.lyricsRightsStatus && (
+                      <span className='rounded-full bg-[#F1E9E2] px-3 py-1 text-[11px] font-medium text-[#7B6D64]'>
+                        {t.rightsStatus}: {tr.lyricsRightsStatus}
+                      </span>
+                    )}
+                  </div>
+
+                  <Rich className='italic'>{tr.fullLyrics}</Rich>
+                </div>
+              )}
+            </EditorialDetails>
+          )}
         </div>
       </section>
 

@@ -206,3 +206,36 @@ export interface Contribution {
     translations: Array<{ locale: Locale; title: string }>;
   };
 }
+
+export interface TimelineEra {
+  id: string;
+  slug: string;
+  name: string;
+  startYear?: number;
+  endYear?: number;
+
+  translation?: {
+    title: string;
+    summary?: string;
+    musicalContext?: string;
+  };
+
+  recordings: Array<{
+    id: string;
+    slug: string;
+    translations: Array<{
+      locale: string;
+      title: string;
+    }>;
+  }>;
+
+  artists: Array<{
+    id: string;
+    name: string;
+  }>;
+
+  albums: Array<{
+    id: string;
+    title: string;
+  }>;
+}

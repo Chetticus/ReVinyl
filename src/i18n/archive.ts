@@ -12,7 +12,7 @@ export const copy = {
     archive: 'Kho âm nhạc',
 
     archiveIntro:
-      'Khám phá những bản thu Việt Nam qua âm thanh, câu chuyện, bối cảnh văn hóa và những lớp ký ức được lưu giữ theo thời gian.',
+      'Khám phá 40 bản thu Việt Nam và 60 bản nhạc Âu Mỹ. Đọc gợi ý nghe, so sánh cách trình diễn hoặc chọn bản thu có cả âm thanh Digital và Vinylized.',
 
     listen: 'Nghe',
     understand: 'Hiểu',
@@ -163,7 +163,7 @@ export const copy = {
     timelineEyebrow: 'Kho lưu trữ · Theo dòng lịch sử',
 
     timelineIntro:
-      'Khám phá âm nhạc Việt Nam qua từng thời kỳ, từ bối cảnh văn hóa và những thay đổi trong đời sống âm nhạc đến các bản thu, nghệ sĩ và album tiêu biểu.',
+      'Khám phá các bản thu Việt Nam và Âu Mỹ theo thập niên. Năm có thể chỉ bản diễn hoặc ấn bản được dẫn nguồn. Bản thu chưa rõ năm vẫn có trong kho.',
 
     timelineStepEra: 'Thời kỳ',
     timelineStepContext: 'Bối cảnh',
@@ -173,7 +173,7 @@ export const copy = {
     period: 'Giai đoạn',
 
     timelinePeriodHint:
-      'Mỗi giai đoạn phản ánh một phần câu chuyện phát triển và biến đổi của âm nhạc Việt Nam.',
+      'Tìm bản thu, nghệ sĩ và album trong giai đoạn này.',
 
     musicalEra: 'Thời kỳ âm nhạc',
 
@@ -279,7 +279,7 @@ export const copy = {
     archive: 'Music Archive',
 
     archiveIntro:
-      'Explore Vietnamese recordings through sound, stories, cultural context, and musical memories preserved across generations.',
+      'Explore 40 Vietnamese recordings and 60 Western classics. Follow the listening notes, compare performances, or choose a recording with Digital and Vinylized audio.',
 
     listen: 'Listen',
     understand: 'Understand',
@@ -431,7 +431,7 @@ export const copy = {
     timelineEyebrow: 'Archive · Through musical history',
 
     timelineIntro:
-      'Explore Vietnamese music across different eras, from cultural context and shifts in musical life to notable recordings, artists, and albums.',
+      'Explore Vietnamese and Western recordings by decade. Dates may refer to a performance or catalog edition. Undated recordings remain in the archive.',
 
     timelineStepEra: 'Era',
     timelineStepContext: 'Context',
@@ -441,7 +441,7 @@ export const copy = {
     period: 'Period',
 
     timelinePeriodHint:
-      'Each period reflects part of the development and transformation of Vietnamese musical culture.',
+      'Find recordings, artists and releases from this period.',
 
     musicalEra: 'Musical era',
 
