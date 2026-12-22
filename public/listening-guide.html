@@ -154,11 +154,20 @@
       width: 34px;
     }
     iframe,
-    audio {
-      width: 100%;
-      border: 0;
-      display: block;
-      margin: 18px 0;
+    .transport {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 16px 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .transport input {
+      padding: 0;
+      min-width: 0;
+      accent-color: #b84a16;
+    }
+    .transport button {
+      flex-shrink: 0;
     }
     iframe {
       height: 152px;
@@ -407,7 +416,7 @@
       $('cue').textContent = vi ? s.vi : s.en;
       const media = $('media'),
         source = $('source');
-      media.querySelector('audio')?.pause();
+      media.querySelectorAll('audio').forEach(a => a.pause());
       media.replaceChildren();
       source.replaceChildren();
       if (!s.d) {
@@ -442,37 +451,130 @@
           open.rel = 'noreferrer';
         }
       } else {
-        const audio = document.createElement('audio');
-        audio.preload = 'none';
-        audio.controls = true;
-        audio.src = s.d;
         const bar = add(media, 'div', '', 'bar');
-        let vinyl = false;
-        function switchMode(v) {
-          if (v === vinyl) return;
-          const time = audio.currentTime,
-            playing = !audio.paused;
-          vinyl = v;
-          audio.onloadedmetadata = () => {
-            audio.currentTime =
-              time === 0 ? 0 : Math.max(0, time + (v ? 4.5 : -4.5));
-            if (playing) audio.play().catch(() => {});
-          };
-          audio.src = v ? s.b : s.d;
-          audio.load();
-          mark();
+        const controls = add(media, 'div', '', 'transport');
+        const players = [s.d, s.b].map(url => {
+          const a = add(media, 'audio', '');
+          a.preload = 'metadata';
+          a.src = url;
+          return a;
+        });
+        let active = 0,
+          playing = false,
+          position = 0;
+        const start = tr('Play', 'Phát'),
+          stop = tr('Pause', 'Tạm dừng');
+        const toggle = btn(start, () => (playing ? pause() : play()));
+        controls.append(toggle);
+        const clock = add(controls, 'span', '0:00');
+        function slider(parent, label, max, value) {
+          const input = add(parent, 'input', '');
+          input.type = 'range';
+          input.setAttribute('aria-label', label);
+          input.max = max;
+          input.step = '.01';
+          input.value = value;
+          return input;
         }
-        function mark() {
-          [...bar.children].forEach((b, i) =>
-            b.setAttribute('aria-pressed', String(Boolean(i) === vinyl))
+        const seek = slider(controls, tr('Seek', 'Tua'), 0, 0);
+        const duration = add(controls, 'span', '0:00');
+        const sound = add(
+          media,
+          'label',
+          tr('Volume', 'Âm lượng'),
+          'transport'
+        );
+        const volume = slider(sound, sound.textContent, 1, 1);
+        volume.oninput = () =>
+          players.forEach(a => (a.volume = Number(volume.value)));
+        const format = n =>
+          Math.floor(n / 60) +
+          ':' +
+          String(Math.floor(n % 60)).padStart(2, '0');
+        const offset = i => (i ? 4.5 : 0);
+        function update() {
+          clock.textContent = format(position);
+          seek.value = position;
+          toggle.textContent = playing ? stop : start;
+          Array.from(bar.children).forEach((b, i) =>
+            b.setAttribute('aria-pressed', String(i === active))
           );
         }
-        bar.append(
-          btn('Digital', () => switchMode(false)),
-          btn('Vinyl', () => switchMode(true))
-        );
-        mark();
-        media.append(audio);
+        function pause() {
+          playing = false;
+          players.forEach(a => a.pause());
+          update();
+        }
+        function play() {
+          const a = players[active];
+          playing = true;
+          a.muted = false;
+          a.play().catch(() => {
+            if (players[active] === a && a.paused) pause();
+          });
+          update();
+        }
+        function align(i) {
+          const a = players[i];
+          if (a.readyState >= 1)
+            a.currentTime =
+              position > 0 ? Math.min(a.duration, position + offset(i)) : 0;
+        }
+        players.forEach((a, i) => {
+          bar.append(
+            btn(i ? 'Vinyl' : 'Digital', () => {
+              if (active === i) return;
+              const previous = players[active];
+              if (previous.readyState)
+                position = Math.max(0, previous.currentTime - offset(active));
+              previous.muted = true;
+              active = i;
+              if (
+                a.paused ||
+                Math.abs(a.currentTime - offset(i) - position) > 0.08
+              )
+                align(i);
+              if (playing) play();
+              update();
+            })
+          );
+          a.onloadedmetadata = () => {
+            if (Number.isFinite(a.duration) && (!i || !players[0].readyState)) {
+              seek.max = a.duration - offset(i);
+              duration.textContent = format(Number(seek.max));
+            }
+            align(i);
+          };
+          a.onended = () => {
+            if (active === i) pause();
+          };
+          a.ontimeupdate = () => {
+            if (active !== i) return;
+            position = Math.max(0, a.currentTime - offset(i));
+            update();
+            const other = players[1 - i];
+            if (
+              !playing ||
+              !position ||
+              a.paused ||
+              a.seeking ||
+              other.seeking ||
+              other.error
+            )
+              return;
+            other.muted = true;
+            if (Math.abs(other.currentTime - position - offset(1 - i)) > 0.08)
+              align(1 - i);
+            if (other.paused && !other.ended) other.play().catch(() => {});
+          };
+        });
+        seek.oninput = () => {
+          position = Number(seek.value);
+          players[1 - active].pause();
+          align(active);
+          update();
+        };
+        update();
         source.textContent = tr(
           'Archive audio · Vinyl opens with a short needle drop.',
           'Bản thu lưu trữ · Bản Vinyl bắt đầu với tiếng kim hạ xuống.'
