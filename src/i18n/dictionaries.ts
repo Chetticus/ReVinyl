@@ -90,11 +90,10 @@ const vi = {
     ],
   },
   home: {
-    heroEyebrow: 'DI SẢN ÂM NHẠC VIỆT NAM',
-    heroTitle: 'Mỗi Chiếc Đĩa\nLưu Giữ',
-    heroAccent: 'Một Thời Đại.',
-    heroDescription:
-      'Không gian số giới thiệu, lưu giữ và kể lại những câu chuyện xoay quanh đĩa nhạc, nghệ sĩ và đời sống âm nhạc Việt Nam.',
+    heroEyebrow: 'KHO NHẠC SONG NGỮ',
+    heroTitle: 'Từ Việt Nam',
+    heroAccent: 'ra thế giới',
+    heroDescription: 'Khám phá 40 bản thu Việt Nam và 60 ca khúc Âu Mỹ. Nghe Diễm Xưa qua giọng Khánh Ly ở bản số hoặc bản mô phỏng đĩa than.',
     aboutLabel: 'VỀ CHÚNG TÔI',
     aboutTitle: 'Đĩa nhạc không chỉ lưu giữ âm thanh.\nChúng lưu giữ ký ức.',
     aboutDescription:
@@ -342,11 +341,10 @@ const en = {
     faq: 'FAQ',
   },
   home: {
-    heroEyebrow: 'VIETNAMESE MUSIC HERITAGE',
-    heroTitle: 'Every Record\nPreserves',
-    heroAccent: 'An Era.',
-    heroDescription:
-      'A digital space that introduces, preserves, and retells stories of records, artists, and Vietnamese musical life.',
+    heroEyebrow: 'A BILINGUAL MUSIC ARCHIVE',
+    heroTitle: 'Vietnam on',
+    heroAccent: 'the turntable',
+    heroDescription: 'Explore 40 Vietnamese recordings and 60 Western classics. Hear Khánh Ly’s Diễm Xưa in digital sound or with simulated vinyl crackle.',
     aboutLabel: 'ABOUT US',
     aboutTitle: 'Records preserve more than sound.\nThey preserve memory.',
     aboutDescription:

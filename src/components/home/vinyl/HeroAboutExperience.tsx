@@ -1,159 +1,197 @@
-'use client';
+import Link from 'next/link';
+import { ArrowUpRight, ArrowRight } from 'lucide-react';
+import { getDictionary } from '@/i18n/dictionaries';
+import { AudioPlayer } from '@/components/archive/AudioPlayer';
+import type { Locale } from '@/modules/archive/types';
+import songs from '@/modules/archive/guide.json';
+import styles from './ListeningRoom.module.css';
 
-import { useRef } from 'react';
-import Image from 'next/image';
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { ABOUT_CARDS, VINYL_IMAGES } from '@/constants/vinyl-home';
-import { cn } from '@/lib/utils';
-import {
-  SectionContainer,
-  SectionDescription,
-  SectionLabel,
-  SectionTitle,
-  VinylButton,
-} from './shared';
-import { usePublicI18n } from '@/i18n/PublicI18nProvider';
-import { buildLocalePath } from '@/i18n/config';
+const song = songs.find(s => s.slug === 'diem-xua-khanh-ly-1990')!;
 
-const CARD_ROTATIONS = [-4, 3, -2, 4, -3] as const;
-
-function PolaroidCard({
-  image,
-  lines,
-  align,
-  rotate,
-  index,
-}: {
-  image: string;
-  lines: readonly [string, string];
-  align: 'start' | 'center' | 'end';
-  rotate: number;
-  index: number;
-}) {
+function Turntable() {
   return (
-    <motion.div
-      className={cn(
-        'flex min-h-[280px] w-full items-center md:min-h-[350px]',
-        align === 'end' && 'justify-end',
-        align === 'center' && 'justify-center md:pl-[200px]',
-        align === 'start' && 'justify-start md:pl-[60px]',
-      )}
-      initial={{ opacity: 0, y: 80, scale: 0.88, rotate: rotate - 6 }}
-      whileInView={{ opacity: 1, y: 0, scale: 1, rotate }}
-      viewport={{ once: false, amount: 0.55, margin: '0px 0px -60px 0px' }}
-      transition={{
-        duration: 0.7,
-        delay: index * 0.04,
-        ease: [0.22, 1, 0.36, 1],
-      }}
-    >
-      <div className='relative size-[220px] overflow-hidden rounded-[30px] shadow-[0_24px_60px_rgba(24,10,5,0.18)] md:size-[250px]'>
-        <Image src={image} alt={lines.join(' ')} fill className='object-cover' sizes='250px' />
-        <div className='absolute inset-0 bg-gradient-to-b from-transparent to-[var(--wood-darkest)]' />
-        <div className='absolute inset-x-5 bottom-7 text-center text-xl leading-7 text-white'>
-          <p>{lines[0]}</p>
-          <p>{lines[1]}</p>
+    <div aria-hidden className={styles.deck}>
+      <div className={styles.disc}>
+        <div className={styles.label}>
+          <svg viewBox='0 0 160 160'>
+            <defs>
+              <path id='vh-rim' d='M 21,80 A 59,59 0 1,1 139,80' />
+            </defs>
+            <circle cx='80' cy='80' r='72' fill='none' stroke='currentColor' />
+            <circle
+              cx='80'
+              cy='80'
+              r='69'
+              fill='none'
+              stroke='currentColor'
+              strokeWidth='.5'
+            />
+            <text fontSize='9' letterSpacing='2.1' fontWeight='600'>
+              <textPath href='#vh-rim' startOffset='50%' textAnchor='middle'>
+                VINYL HERITAGE
+              </textPath>
+            </text>
+            <g textAnchor='middle' fill='currentColor'>
+              <text
+                x='80'
+                y='61'
+                fontSize='22'
+                fontWeight='600'
+                fontFamily='Georgia, serif'
+              >
+                {song.t}
+              </text>
+              <text x='80' y='108' fontSize='12' letterSpacing='1'>
+                {song.a.toLocaleUpperCase('vi')}
+              </text>
+              <text x='80' y='126' fontSize='8' letterSpacing='2'>
+                VIỆT NAM
+              </text>
+              <text x='32' y='83' fontSize='9'>
+                A
+              </text>
+              <text x='125' y='83' fontSize='9'>
+                33 ⅓
+              </text>
+            </g>
+          </svg>
         </div>
+        <i />
       </div>
-    </motion.div>
+      <svg viewBox='0 0 500 400' className={styles.arm}>
+        <defs>
+          <linearGradient id='steel'>
+            <stop stopColor='#4c4135' />
+            <stop offset='.25' stopColor='#fff2ce' />
+            <stop offset='.53' stopColor='#a59a84' />
+            <stop offset='.75' stopColor='#e0d4bb' />
+            <stop offset='1' stopColor='#453d32' />
+          </linearGradient>
+          <radialGradient id='pivot' cx='.32' cy='.24' r='.85'>
+            <stop stopColor='#f3d9aa' />
+            <stop offset='.45' stopColor='#97866c' />
+            <stop offset='1' stopColor='#34271b' />
+          </radialGradient>
+        </defs>
+        <circle
+          cx='447'
+          cy='67'
+          r='42'
+          fill='#17130f'
+          stroke='#806844'
+          strokeWidth='2'
+        />
+        <circle cx='447' cy='67' r='33' fill='url(#pivot)' />
+        <g className={styles.needle}>
+          <path
+            d='M447 21 V222 Q447 240 438 255 L408 306'
+            stroke='#262019'
+            strokeWidth='14'
+            fill='none'
+          />
+          <path
+            d='M447 21 V222 Q447 240 438 255 L408 306'
+            stroke='url(#steel)'
+            strokeWidth='10'
+            fill='none'
+          />
+          <rect
+            x='430'
+            y='6'
+            width='34'
+            height='33'
+            rx='4'
+            fill='url(#steel)'
+            stroke='#34291e'
+          />
+          <circle
+            cx='447'
+            cy='67'
+            r='18'
+            fill='#29241e'
+            stroke='#b4a58c'
+            strokeWidth='3'
+          />
+          <circle cx='447' cy='67' r='9' fill='url(#pivot)' />
+          <g transform='translate(411 300) rotate(31)'>
+            <rect
+              x='-12'
+              width='24'
+              height='51'
+              rx='3'
+              fill='#191815'
+              stroke='#968165'
+            />
+            <path
+              d='M-7 10 H7 M-7 15 H7 M-7 20 H7 M10 30 H32'
+              stroke='#d2b999'
+              strokeWidth='2'
+            />
+            <rect x='-9' y='44' width='18' height='10' rx='2' fill='#da6937' />
+          </g>
+        </g>
+      </svg>
+    </div>
   );
 }
 
-export default function HeroAboutExperience() {
-  const { locale, dictionary: d } = usePublicI18n();
-  const sectionRef = useRef<HTMLElement>(null);
-
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start start', 'end end'],
-  });
-
-  const heroImageY = useTransform(scrollYProgress, [0, 0.35], ['0%', '22%']);
-  const heroScale = useTransform(scrollYProgress, [0, 0.35], [1, 1.1]);
-  const heroOverlay = useTransform(scrollYProgress, [0, 0.28, 0.42], [0.15, 0.45, 0.82]);
-  const heroTextOpacity = useTransform(scrollYProgress, [0, 0.22], [1, 0]);
-  const heroTextY = useTransform(scrollYProgress, [0, 0.25], [0, -48]);
-  const introDim = useTransform(scrollYProgress, [0.38, 0.62, 0.78], [1, 0.35, 0.08]);
-
+export default function HeroAboutExperience({
+  locale = 'vi',
+}: {
+  locale?: Locale;
+}) {
+  const d = getDictionary(locale).home;
+  const vi = locale === 'vi';
   return (
-    <section ref={sectionRef} className='relative'>
-      {/* Sticky hero — pins while the about story scrolls over it */}
-      <div className='sticky top-0 z-0 h-[100svh] overflow-hidden'>
-        <motion.div className='absolute inset-0' style={{ y: heroImageY, scale: heroScale }}>
-          <Image
-            src={VINYL_IMAGES.hero}
-            alt='Không gian đĩa nhạc vintage'
-            fill
-            priority
-            className='object-cover'
-            sizes='100vw'
-          />
-        </motion.div>
-
-        <motion.div className='absolute inset-0 bg-[var(--wood-darkest)]' style={{ opacity: heroOverlay }} />
-
-        <motion.div
-          className='relative flex h-full flex-col justify-end pb-10 pt-28 md:justify-end md:pb-10 md:pt-36'
-          style={{ opacity: heroTextOpacity, y: heroTextY }}
-        >
-          <SectionContainer className='flex h-full flex-col justify-end md:flex-row md:items-end md:justify-between'>
-            <div className='flex max-w-xl flex-col justify-between gap-10 md:h-full md:gap-0'>
-              <div className='space-y-3'>
-                <p className='text-base font-semibold tracking-[0.2em] text-[var(--gold-bright)]'>
-                  / VINYL HERITAGE VIETNAM /
-                </p>
-                <h1 className='font-[family-name:var(--font-display)] text-5xl font-semibold leading-[1.1] text-[var(--parchment)] md:text-[80px] md:leading-[88px]'>
-                  {d.home.heroTitle.split('\n').map(line => <span className='block' key={line}>{line}</span>)}
-                </h1>
-              </div>
-              <p className='max-w-[460px] text-lg leading-[30px] text-[var(--parchment-dim)] md:text-xl'>
-                {d.home.heroDescription}
-              </p>
-            </div>
-
-            <p className='mt-6 text-right font-[family-name:var(--font-display)] text-5xl font-semibold leading-[1.1] text-[var(--gold)] md:mt-0 md:max-w-[500px] md:text-[80px] md:leading-[88px]'>
-              {d.home.heroAccent}
-            </p>
-          </SectionContainer>
-        </motion.div>
-      </div>
-
-      {/* About scroll story */}
-      <div className='relative z-10 bg-[var(--wood-darkest)]'>
-        <div className='sticky top-0 z-20 h-[100svh]'>
-          <motion.div
-            className='flex h-full items-center justify-center px-4'
-            style={{ opacity: introDim }}
-          >
-            <div className='flex max-w-[800px] flex-col items-center gap-8 text-center'>
-              <SectionLabel dark>{d.home.aboutLabel}</SectionLabel>
-              <SectionTitle dark>
-                {d.home.aboutTitle.split('\n').map(line => <span className='block' key={line}>{line}</span>)}
-              </SectionTitle>
-              <SectionDescription dark className='text-center'>
-                {d.home.aboutDescription}
-              </SectionDescription>
-              <VinylButton href={buildLocalePath(locale, '/topics')}>{d.home.aboutCta}</VinylButton>
-            </div>
-          </motion.div>
+    <section className={styles.room}>
+      <div className={styles.inner}>
+        <div className={styles.copy}>
+          <p className={styles.kicker}>{d.heroEyebrow}</p>
+          <h1>
+            {d.heroTitle}
+            <br />
+            <em>{d.heroAccent}</em>
+          </h1>
+          <p className={styles.blurb}>{d.heroDescription}</p>
+          <div className={styles.links}>
+            <Link href={'/' + locale + '/archive'}>
+              {vi ? 'Khám phá kho nhạc' : 'Browse the archive'}{' '}
+              <ArrowRight size={17} />
+            </Link>
+            <Link href={'/' + locale + '/exhibitions'}>
+              {vi ? '6 triển lãm' : '6 exhibitions'} <ArrowUpRight size={17} />
+            </Link>
+          </div>
         </div>
-
-        {/* Cards scroll through the pinned intro */}
-        <div className='relative z-30 -mt-[72svh] pb-16 md:-mt-[100svh] md:pb-24'>
-          <SectionContainer className='space-y-4 md:space-y-[100px]'>
-            {ABOUT_CARDS.map((card, index) => (
-              <PolaroidCard
-                key={card.lines.join('-')}
-                {...card}
-                lines={d.home.cards[index] as readonly [string, string]}
-                index={index}
-                rotate={CARD_ROTATIONS[index] ?? 0}
-              />
-            ))}
-          </SectionContainer>
+        <div className={styles.station}>
+          <Turntable />
+          <div className={styles.console}>
+            <Link
+              href={'/' + locale + '/recordings/' + song.slug}
+              className={styles.track}
+            >
+              {song.t} <span>· {song.a}</span> <ArrowUpRight size={16} />
+            </Link>
+            <AudioPlayer
+              compact
+              locale={locale}
+              assets={[
+                {
+                  id: song.slug,
+                  type: 'DIGITAL',
+                  url: song.d!,
+                  originalFilename: song.slug + '.mp3',
+                },
+                {
+                  id: song.slug + '-vinyl',
+                  type: 'VINYLIZED',
+                  url: song.b!,
+                  originalFilename: song.slug + '-vinylized-intro.mp3',
+                },
+              ]}
+            />
+          </div>
         </div>
-
-        <div className='h-[60svh] md:h-[100svh]' aria-hidden />
       </div>
     </section>
   );

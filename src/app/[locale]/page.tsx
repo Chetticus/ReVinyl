@@ -5,10 +5,11 @@ import ReviewerSection from '@/components/home/vinyl/ReviewerSection';
 import StorySection from '@/components/home/vinyl/StorySection';
 import ValueSection from '@/components/home/vinyl/ValueSection';
 
-function HomePage() {
+async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
   return (
-    <div className='vinyl-striped-bg'>
-      <HeroAboutExperience />
+    <div className='vinyl-striped-bg overflow-x-clip'>
+      <HeroAboutExperience locale={locale === 'en' ? 'en' : 'vi'} />
       <CollectionSection />
       <StorySection />
       <ValueSection />
