@@ -19,6 +19,7 @@ const time = (seconds: number) => {
 };
 
 export function AudioPlayer(props: {
+  compact?: boolean;
   assets: RecordingAudio[];
   locale: Locale;
 }) {
@@ -31,9 +32,11 @@ export function AudioPlayer(props: {
 }
 
 function AudioTransport({
+  compact = false,
   assets,
   locale,
 }: {
+  compact?: boolean;
   assets: RecordingAudio[];
   locale: Locale;
 }) {
@@ -145,8 +148,21 @@ function AudioTransport({
     );
 
   return (
-    <div className='space-y-4 rounded-2xl bg-[#241711] p-4 text-white md:p-6'>
-      <div className='grid gap-2 sm:grid-cols-2'>
+    <div
+      data-playing={playing}
+      className={
+        compact
+          ? 'contents'
+          : 'space-y-4 rounded-2xl bg-[#241711] p-4 text-white md:p-6'
+      }
+    >
+      <div
+        className={
+          compact
+            ? 'flex rounded-full border border-[#b99060]/50 p-0.5 text-xs'
+            : 'grid gap-2 sm:grid-cols-2'
+        }
+      >
         {(['DIGITAL', 'VINYLIZED'] as const).map(value => (
           <button
             key={value}
@@ -154,12 +170,18 @@ function AudioTransport({
             disabled={!assets.some(a => a.type === value && a.url)}
             aria-pressed={type === value}
             onClick={() => choose(value)}
-            className={`rounded-xl border p-3 text-left ${type === value ? 'border-[#E4722C] bg-[#E4722C]/20' : 'border-white/20'} disabled:opacity-35`}
+            className={
+              compact
+                ? 'rounded-full px-2.5 py-2 text-[#efdbbc] aria-pressed:bg-[#edbc72] aria-pressed:text-[#271809]'
+                : `rounded-xl border p-3 text-left ${type === value ? 'border-[#E4722C] bg-[#E4722C]/20' : 'border-white/20'} disabled:opacity-35`
+            }
           >
             <b>{value === 'DIGITAL' ? t.digital : t.vinylized}</b>
-            <span className='mt-1 block text-xs text-white/70'>
-              {value === 'DIGITAL' ? t.digitalHelp : t.vinylizedHelp}
-            </span>
+            {!compact && (
+              <span className='mt-1 block text-xs text-white/70'>
+                {value === 'DIGITAL' ? t.digitalHelp : t.vinylizedHelp}
+              </span>
+            )}
           </button>
         ))}
       </div>
@@ -214,7 +236,13 @@ function AudioTransport({
             }}
           />
         ))}
-      <div className='flex items-center gap-3'>
+      <div
+        className={
+          compact
+            ? 'col-span-full flex w-full items-center gap-2 text-[#ffebcd]'
+            : 'flex items-center gap-3'
+        }
+      >
         <button
           type='button'
           aria-label={playing ? t.pause : t.play}
@@ -273,7 +301,7 @@ function AudioTransport({
         />
       </div>
       {failed && (
-        <p role='alert' className='text-sm text-white/70'>
+        <p role='alert' className='col-span-full text-sm text-white/70'>
           {t.audioPlaybackError}
         </p>
       )}
