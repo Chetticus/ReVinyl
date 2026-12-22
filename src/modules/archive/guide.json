@@ -39,7 +39,11 @@
     "summaryVi": "Hà Đông hiện ra qua một tà áo. Tên đất làm cho ký ức tình yêu có cả màu sắc lẫn cảm giác mềm nhẹ khi chạm tay.",
     "summaryEn": "Hà Đông enters the song through a silk dress. A place name gives a memory of love both colour and a texture you can almost touch.",
     "cultureVi": "Thử nghe tiếp Hương Ngọc Lan. Một bản lưu kỷ niệm trong chất vải, bản kia trong hương hoa.",
-    "cultureEn": "Pair this with Hương Ngọc Lan. One memory lives in a fabric, the other in a scent."
+    "cultureEn": "Pair this with Hương Ngọc Lan. One memory lives in a fabric, the other in a scent.",
+    "historyEn": "Ngô Thụy Miên set a poem by Nguyên Sa to music. Compare the way a reader might pause at the end of a line with the way Tuấn Ngọc carries a vowel across it. The linked performance by another artist provides a second reading of the same poem.",
+    "historyVi": "Ngô Thụy Miên phổ nhạc bài thơ của Nguyên Sa. Thử so chỗ người đọc thơ có thể ngừng ở cuối dòng với cách Tuấn Ngọc ngân dài một nguyên âm. Bản hát khác trong phần nguồn gợi thêm một cách đọc cùng bài thơ.",
+    "essayTitle": "Áo Lụa Hà Đông · Ngô Thụy Miên, Nguyên Sa",
+    "essayUrl": "https://mtqmusic.bandcamp.com/track/o-l-a-h-ng"
   },
   {
     "t": "Đêm Thấy Ta Là Thác Đổ",
@@ -238,7 +242,11 @@
     "url": "https://www.youtube.com/watch?v=2LiHgIy6goA",
     "art": "/images/covers/anh-tho-tinh-em.png",
     "cultureVi": "Nghe tiếp hai bản song ca về dòng sông trong triển lãm Vọng âm quê nhà. Khi có thêm người đáp, dòng sông cũng đổi vai.",
-    "cultureEn": "Continue with the two river duets in Echoes of Home. A river plays a different role once a second voice can answer."
+    "cultureEn": "Continue with the two river duets in Echoes of Home. A river plays a different role once a second voice can answer.",
+    "historyEn": "Anh Thơ sings Nguyễn Trọng Tạo’s setting of a poem by Lê Huy Mậu. Try reading the river as a line on a page, then hearing it as a phrase. A singer can stretch a moment of return across several beats.",
+    "historyVi": "Anh Thơ hát thơ Lê Huy Mậu qua phần phổ nhạc của Nguyễn Trọng Tạo. Thử hình dung dòng sông trên một dòng thơ rồi nghe nó trong một câu nhạc. Chỉ một thoáng trở về cũng có thể ngân qua nhiều phách.",
+    "essayTitle": "Khúc hát sông quê · Anh Thơ, Nguyễn Trọng Tạo, Lê Huy Mậu",
+    "essayUrl": "https://www.youtube.com/watch?v=zw14u0u6s4c"
   },
   {
     "t": "Còn Ta Với Nồng Nàn",
@@ -778,7 +786,9 @@
     "link": "https://www.deezer.com/track/72203431",
     "isrc": "USSM15900108",
     "editionTitle": "Take Five",
-    "editionDate": "1959-03-24"
+    "editionDate": "1959-03-24",
+    "historyEn": "The opening rhythm has a backstage history. Drummer Joe Morello was warming up in 5/4 when Paul Desmond began improvising over him. Dave Brubeck encouraged Desmond to make a tune of it and helped shape the fragments. Keep counting through the solo and notice how the drummer plays against his own starting pattern.",
+    "historyVi": "Nhịp mở đầu có một câu chuyện sau cánh gà. Khi tay trống Joe Morello khởi động ở nhịp 5/4, Paul Desmond ứng tác theo. Dave Brubeck khuyến khích Desmond viết thành bài và cùng ông ghép các nét nhạc. Thử đếm xuyên suốt đoạn độc tấu để nghe Morello biến hóa trên chính nhịp ban đầu."
   },
   {
     "a": "Miles Davis",
@@ -835,7 +845,11 @@
     "link": "https://www.deezer.com/track/136710424",
     "isrc": "USAT21205862",
     "editionTitle": "Stand By Me",
-    "editionDate": "2016-11-25"
+    "editionDate": "2016-11-25",
+    "historyEn": "Ben E. King first had his former group, the Drifters, in mind for the song. On his own recording, Lloyd Trotman plays the bass figure Mike Stoller wrote. Electric guitar doubles the upright bass. Listen for the sharp edge and the rounded note arriving together.",
+    "historyVi": "Ban đầu Ben E. King nghĩ đến nhóm cũ của mình là The Drifters cho ca khúc này. Trong bản ông tự hát, Lloyd Trotman chơi câu bass do Mike Stoller viết. Guitar điện đi cùng đường giai điệu với đàn contrabass. Thử nghe tiếng bật sắc và âm trầm tròn vang lên cùng lúc.",
+    "essayTitle": "Library of Congress · Stand by Me",
+    "essayUrl": "https://www.loc.gov/programs/national-recording-preservation-board/recording-registry/descriptions-and-essays/"
   },
   {
     "a": "Patsy Cline",
@@ -1044,7 +1058,11 @@
     "link": "https://www.deezer.com/track/904732",
     "isrc": "USAT20801240",
     "editionTitle": "Respect",
-    "editionDate": "2006-12-20"
+    "editionDate": "2006-12-20",
+    "historyEn": "Otis Redding wrote and recorded Respect for Stax in 1965. Two years later Aretha Franklin took the lead in her own version. Listen to the space she leaves for the answering voices. Their replies make a private negotiation sound like a demand with witnesses.",
+    "historyVi": "Otis Redding viết và thu Respect cho hãng Stax năm 1965. Hai năm sau, Aretha Franklin hát chính trong phiên bản của mình. Hãy nghe những chỗ bà nhường cho bè đáp. Qua từng lời đáp, một cuộc thương lượng riêng tư như có thêm người đứng ra làm chứng.",
+    "essayTitle": "Library of Congress · Respect",
+    "essayUrl": "https://www.loc.gov/static/programs/national-recording-preservation-board/documents/Respect.pdf"
   },
   {
     "a": "Louis Armstrong",
@@ -1158,7 +1176,11 @@
     "link": "https://www.deezer.com/track/883648",
     "isrc": "USFI86900065",
     "editionTitle": "Fortunate Son",
-    "editionDate": "2011-03-29"
+    "editionDate": "2011-03-29",
+    "historyEn": "Recorded in 1969 during the Vietnam War, this song asks who could avoid the US draft. John Fogerty and drummer Doug Clifford had both faced conscription and served in the reserves. Listen for the way the repeated refusals turn a personal story into a question about class.",
+    "historyVi": "Thu năm 1969 giữa chiến tranh Việt Nam, ca khúc đặt câu hỏi ai có thể tránh lệnh nhập ngũ ở Mỹ. John Fogerty và tay trống Doug Clifford đều từng nhận lệnh và phục vụ trong lực lượng dự bị. Những lời phủ nhận lặp lại đưa câu chuyện cá nhân đến vấn đề đặc quyền giai cấp.",
+    "essayTitle": "Hank Bordowitz · Fortunate Son, Library of Congress",
+    "essayUrl": "https://www.loc.gov/static/programs/national-recording-preservation-board/documents/Fortunate-Son_Bordowitz.pdf"
   },
   {
     "a": "David Bowie",
