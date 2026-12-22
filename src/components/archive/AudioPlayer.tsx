@@ -9,7 +9,7 @@ import type {
   RecordingAudio,
 } from '@/modules/archive/types';
 import { createVinylRoom } from '@/modules/archive/vinyl-room';
-import { switchedPosition } from '@/modules/archive/audio-timeline';
+import { songTime, fileTime } from '@/modules/archive/audio-timeline';
 
 const time = (seconds: number) => {
   const safe = Number.isFinite(seconds) ? Math.max(0, seconds) : 0;
@@ -48,7 +48,39 @@ function AudioTransport({
   const [type, setType] = useState<AudioType>(initialType);
   const room = useRef<ReturnType<typeof createVinylRoom> | null>(null);
   const intendedPlayback = useRef(false);
+  // All React state and controls use song seconds, never MP3 positions.
   const position = useRef(0);
+  const assetFor = (kind: AudioType) => assets.find(a => a.type === kind);
+  const other = (kind: AudioType) =>
+    kind === 'DIGITAL' ? 'VINYLIZED' : 'DIGITAL';
+  const pauseBoth = () =>
+    Object.values(players.current).forEach(player => player.pause());
+  const syncStandby = (kind: AudioType) => {
+    const source = players.current[kind];
+    const target = other(kind);
+    const standby = players.current[target];
+    if (
+      !source ||
+      !standby ||
+      !intendedPlayback.current ||
+      source.paused ||
+      source.seeking ||
+      source.readyState < 3
+    )
+      return;
+    standby.muted = true;
+    const seconds = songTime(source.currentTime, assetFor(kind));
+    // Do not run the digital track ahead of the opening surface noise.
+    if (seconds === 0 || standby.seeking || standby.error) return;
+    const desired = fileTime(seconds, assetFor(target));
+    if (
+      standby.readyState >= 1 &&
+      Math.abs(standby.currentTime - desired) > 0.08
+    )
+      standby.currentTime = desired;
+    // If a browser blocks background playback, choose() can still seek on demand.
+    if (standby.paused && !standby.ended) void standby.play().catch(() => {});
+  };
   const playRequest = useRef(0);
   const [playing, setPlaying] = useState(false);
   const [current, setCurrent] = useState(0);
@@ -56,6 +88,23 @@ function AudioTransport({
   const [volume, setVolume] = useState(1);
   const [failed, setFailed] = useState(false);
   const t = copy[locale];
+
+  useEffect(() => {
+    const elements = players.current;
+    // Server-rendered audio can finish loading metadata before hydration.
+    const digital = elements.DIGITAL;
+    const vinyl = elements.VINYLIZED;
+    if (digital && Number.isFinite(digital.duration)) {
+      setDuration(digital.duration);
+    } else if (vinyl && Number.isFinite(vinyl.duration)) {
+      setDuration(
+        songTime(
+          vinyl.duration,
+          assets.find(a => a.type === 'VINYLIZED')
+        )
+      );
+    }
+  }, [assets]);
 
   useEffect(() => {
     const elements = players.current;
@@ -84,6 +133,7 @@ function AudioTransport({
     const player = players.current[value];
     if (!player) return;
     claimPlayback(owner.current);
+    player.muted = false;
     const request = ++playRequest.current;
     setFailed(false);
     try {
@@ -99,12 +149,14 @@ function AudioTransport({
       )
         return;
       await player.play();
-      if (!intendedPlayback.current || activeType.current !== value)
-        player.pause();
+      if (activeType.current === value && !player.paused) setPlaying(true);
+      if (!intendedPlayback.current) player.pause();
+      else if (activeType.current === value) syncStandby(value);
     } catch {
       if (activeType.current === value && request === playRequest.current) {
         intendedPlayback.current = false;
         setPlaying(false);
+        pauseBoth();
         setFailed(true);
       }
     }
@@ -113,29 +165,28 @@ function AudioTransport({
   const choose = (value: AudioType) => {
     if (value === activeType.current) return;
     const previous = players.current[activeType.current];
-    position.current = switchedPosition(
-      previous && previous.readyState >= 1
-        ? previous.currentTime
-        : position.current,
-      assets.find(asset => asset.type === activeType.current),
-      assets.find(asset => asset.type === value)
-    );
+    if (previous && previous.readyState >= 1) {
+      position.current = songTime(
+        previous.currentTime,
+        assetFor(activeType.current)
+      );
+    }
     setCurrent(position.current);
-    // Guard the outgoing pause event before changing the source.
     activeType.current = value;
     playRequest.current++;
-    previous?.pause();
+    if (previous) previous.muted = true;
     room.current?.setAudible(false);
     setType(value);
     setFailed(false);
-    setPlaying(false);
     const next = players.current[value];
     if (next && next.readyState >= 1) {
-      next.currentTime = Math.min(
-        position.current,
-        Number.isFinite(next.duration) ? next.duration : position.current
-      );
-      setDuration(Number.isFinite(next.duration) ? next.duration : 0);
+      const desired = fileTime(position.current, assetFor(value));
+      if (
+        next.paused ||
+        !intendedPlayback.current ||
+        Math.abs(next.currentTime - desired) > 0.08
+      )
+        next.currentTime = Math.min(desired, next.duration);
     }
     if (intendedPlayback.current) void play(value);
   };
@@ -199,21 +250,35 @@ function AudioTransport({
             onLoadedMetadata={event => {
               const player = event.currentTarget;
               player.volume = volume;
+              const digital = players.current.DIGITAL;
+              if (
+                Number.isFinite(player.duration) &&
+                (asset.type === 'DIGITAL' ||
+                  !Number.isFinite(digital?.duration))
+              ) {
+                setDuration(songTime(player.duration, asset));
+              }
               if (activeType.current !== asset.type) return;
               player.currentTime = Math.min(
-                position.current,
-                Number.isFinite(player.duration)
-                  ? player.duration
-                  : position.current
+                fileTime(position.current, asset),
+                player.duration
               );
-              setDuration(
-                Number.isFinite(player.duration) ? player.duration : 0
-              );
+            }}
+            onWaiting={() => {
+              if (activeType.current === asset.type)
+                players.current[other(asset.type)]?.pause();
+            }}
+            onPlaying={() => {
+              if (activeType.current === asset.type) syncStandby(asset.type);
             }}
             onTimeUpdate={event => {
               if (activeType.current !== asset.type) return;
-              position.current = event.currentTarget.currentTime;
+              position.current = songTime(
+                event.currentTarget.currentTime,
+                asset
+              );
               setCurrent(position.current);
+              syncStandby(asset.type);
             }}
             onPlay={() => {
               if (activeType.current === asset.type) setPlaying(true);
@@ -224,6 +289,7 @@ function AudioTransport({
             onEnded={() => {
               if (activeType.current !== asset.type) return;
               intendedPlayback.current = false;
+              pauseBoth();
               setPlaying(false);
               room.current?.setAudible(false);
             }}
@@ -231,6 +297,7 @@ function AudioTransport({
               if (activeType.current === asset.type) {
                 intendedPlayback.current = false;
                 setPlaying(false);
+                pauseBoth();
                 setFailed(true);
               }
             }}
@@ -252,7 +319,7 @@ function AudioTransport({
             if (intendedPlayback.current) {
               intendedPlayback.current = false;
               playRequest.current++;
-              player.pause();
+              pauseBoth();
               room.current?.setAudible(false);
               setPlaying(false);
             } else {
@@ -276,9 +343,13 @@ function AudioTransport({
           onChange={event => {
             position.current = Number(event.target.value);
             setCurrent(position.current);
-            const player = players.current[type];
-            if (player && player.readyState >= 1)
-              player.currentTime = position.current;
+            for (const asset of assets) {
+              const player = players.current[asset.type];
+              if (player && player.readyState >= 1) {
+                if (asset.type !== type) player.pause();
+                player.currentTime = fileTime(position.current, asset);
+              }
+            }
           }}
         />
         <span className='w-11 text-xs'>{time(duration)}</span>

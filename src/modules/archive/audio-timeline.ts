@@ -8,12 +8,17 @@ export function audioLeadIn(asset: RecordingAudio | undefined) {
     : 0;
 }
 
+// The shared clock starts with the music. Only a fresh start includes the lead-in.
+export function songTime(seconds: number, asset?: RecordingAudio) {
+  return Math.max(0, seconds - audioLeadIn(asset));
+}
+export function fileTime(seconds: number, asset?: RecordingAudio) {
+  return seconds > 0 ? seconds + audioLeadIn(asset) : 0;
+}
 export function switchedPosition(
   seconds: number,
-  from: RecordingAudio | undefined,
-  to: RecordingAudio | undefined
+  from?: RecordingAudio,
+  to?: RecordingAudio
 ) {
-  const musicTime = Math.max(0, seconds - audioLeadIn(from));
-  // Choosing Vinylized at the beginning plays the surface lead-in in full.
-  return musicTime > 0 ? musicTime + audioLeadIn(to) : 0;
+  return fileTime(songTime(seconds, from), to);
 }
