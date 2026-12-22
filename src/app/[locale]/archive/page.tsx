@@ -58,8 +58,8 @@ export default function ArchivePage() {
   });
 
   const { data: lookups } = useQuery({
-    queryKey: ['archive-lookups'],
-    queryFn: archiveApi.lookups,
+    queryKey: ['public-archive-lookups', locale],
+    queryFn: () => archiveApi.publicLookups(locale),
   });
 
   const update = (key: string, value: string) => {
@@ -136,7 +136,38 @@ export default function ArchivePage() {
             <p className='mt-5 max-w-2xl text-base leading-7 text-[#C4B298] md:text-lg'>
               {t.archiveIntro}
             </p>
+            <a
+              href={`/listening-guide.html?lang=${locale}`}
+              className='mt-6 inline-flex items-center gap-3 border-b border-[#E4722C] pb-1 text-lg text-[#FFE1B4] hover:text-white'
+            >
+              {locale === 'vi'
+                ? 'Khám phá 100 bản thu · Việt Nam và Âu Mỹ'
+                : 'Explore 100 songs · Vietnam and Western classics'}
+              <ArrowRight size={18} aria-hidden />
+            </a>
 
+            <div className='mt-6 flex flex-wrap gap-3 text-sm'>
+              <a
+                className='rounded-full bg-[#E4722C] px-5 py-3 font-semibold text-[#24160E]'
+                href={`/${locale}/exhibitions`}
+              >
+                {locale === 'vi' ? 'Triển lãm âm nhạc' : 'Curated exhibitions'}{' '}
+                ↗
+              </a>
+              <button
+                type='button'
+                aria-pressed={params.playable === '1'}
+                onClick={() =>
+                  update('playable', params.playable === '1' ? '' : '1')
+                }
+                className='rounded-full border border-[#E9A074] px-5 py-3 aria-pressed:bg-[#663819]'
+              >
+                {params.playable === '1' ? '✓ ' : ''}
+                {locale === 'vi'
+                  ? 'Chỉ bản nghe tại đây'
+                  : 'Playable here only'}
+              </button>
+            </div>
             <div className='mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-[#C4B298]'>
               <span>{t.listen}</span>
               <span className='h-1 w-1 rounded-full bg-[#E4722C]' />
